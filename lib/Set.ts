@@ -2,20 +2,17 @@ import { Cell } from "./Cell.ts";
 import { CoordString, Point2D } from "./Point.ts";
 
 class EncodedSet<TVal, TKey extends string> extends Set<TKey> {
+    constructor(values: Iterable<TVal> = []) {
+        super();
+        for (const value of values) this.add(value);
+    }
+
     encode(val: TVal): TKey {
         return val as unknown as TKey;
     }
 
     decode(key: TKey): TVal {
         return key as unknown as TVal;
-    }
-
-    copy(): EncodedSet<TVal, TKey> {
-        const copy = new EncodedSet<TVal, TKey>();
-        for (const key of this) {
-            copy.add(key);
-        }
-        return copy;
     }
 
     // @ts-expect-error - ts override is bad
@@ -42,6 +39,10 @@ class EncodedSet<TVal, TKey extends string> extends Set<TKey> {
 }
 
 export class Point2DSet extends EncodedSet<Point2D, CoordString> {
+    copy(): Point2DSet {
+        return new Point2DSet(this);
+    }
+
     override encode(point: Point2D): CoordString {
         return point.key;
     }
@@ -52,6 +53,10 @@ export class Point2DSet extends EncodedSet<Point2D, CoordString> {
 }
 
 export class CellSet extends EncodedSet<Cell, CoordString> {
+    copy(): CellSet {
+        return new CellSet(this);
+    }
+
     override encode(cell: Cell): CoordString {
         return cell.key;
     }

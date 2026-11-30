@@ -1,5 +1,6 @@
 import type { Grid } from "./Grid.ts";
 import { CoordString, CoordTuple, Point2D } from "./Point.ts";
+import { mod } from "./numbers.ts";
 
 export type CellEquivalent = Cell | CoordTuple;
 
@@ -102,7 +103,7 @@ export class Cell {
 
     mod(other: CellEquivalent) {
         const otherCell = Cell.resolveEquivalent(other);
-        return new Cell((this.r + otherCell.r) % otherCell.r, (this.c + otherCell.c) % otherCell.c);
+        return new Cell(mod(this.r, otherCell.r), mod(this.c, otherCell.c));
     }
 
     equals(cell: CellEquivalent) {

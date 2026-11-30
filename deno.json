@@ -6,6 +6,7 @@
         "singleQuote": false
     },
     "imports": {
-        "@/": "./lib/"
+        "@/": "./lib/",
+        "z3-solver": "npm:z3-solver@5.4.1"
     }
 }

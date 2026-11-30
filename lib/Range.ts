@@ -30,6 +30,15 @@ export class Range {
         return new Range(this.start, this.end);
     }
 
+    static parse(text: string): Range {
+        const match = /^\s*(-?\d+)\s*-\s*(-?\d+)\s*$/.exec(text);
+        if (!match) throw new Error(`Invalid range: ${text}`);
+        const start = Number(match[1]);
+        const end = Number(match[2]);
+        if (start > end) throw new Error(`Invalid range: ${text}`);
+        return new Range(start, end);
+    }
+
     static resolveEquivalent(range: RangeEquivalent): Range {
         if (range instanceof Range) return range;
         else return new Range(range);
@@ -50,7 +59,7 @@ export class Range {
     }
 
     isValid() {
-        return this.length < 0;
+        return this.start <= this.end;
     }
 
     equals(other: RangeEquivalent) {
@@ -93,16 +102,10 @@ export class Range {
     remove(other: RangeEquivalent): Range[] {
         const otherRange = Range.resolveEquivalent(other);
         if (!this.intersects(otherRange)) return [this.copy()];
-        if (otherRange.contains(this)) return [];
-        if (this.contains(otherRange)) {
-            return [
-                new Range(this.start, otherRange.start),
-                new Range(otherRange.end, this.end),
-            ].filter((r) => r.length > 0);
-        }
-        if (this.start < otherRange.start) return [new Range(this.start, otherRange.start)];
-        if (this.end > otherRange.end) return [new Range(otherRange.end, this.end)];
-        throw new Error("unreachable");
+        return [
+            new Range(this.start, otherRange.start - 1),
+            new Range(otherRange.end + 1, this.end),
+        ].filter((range) => range.isValid());
     }
 
     /**
@@ -209,6 +212,7 @@ export class RangeSet {
                 if (r1.intersects(r2)) return true;
             }
         }
+        return false;
     }
 
     intersection(other: RangeSet) {
@@ -223,13 +227,13 @@ export class RangeSet {
 
     inverse() {
         const ranges = [];
-        sortAsc(this.ranges, (r) => r.start);
+        const sorted = sortAsc(this.toMergedSet().ranges, (r) => r.start);
         let x = null;
-        for (const range of this.ranges) {
-            if (x != null) {
-                ranges.push(new Range(x, range.start));
+        for (const range of sorted) {
+            if (x != null && x < range.start) {
+                ranges.push(new Range(x, range.start - 1));
             }
-            x = range.end;
+            x = range.end + 1;
         }
         return new RangeSet(ranges);
     }

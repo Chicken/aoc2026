@@ -11,7 +11,7 @@ export function divmod(a: number, b: number): [number, number] {
 
 export function gcd(a: number, b: number): number {
     while (b) [a, b] = [b, a % b];
-    return a;
+    return Math.abs(a);
 }
 
 export function gcdArray(arr: number[]): number {
@@ -19,7 +19,8 @@ export function gcdArray(arr: number[]): number {
 }
 
 export function lcm(a: number, b: number): number {
-    return a * b / gcd(a, b);
+    if (a === 0 || b === 0) return 0;
+    return Math.abs(a / gcd(a, b) * b);
 }
 
 export function lcmArray(arr: number[]): number {
@@ -27,7 +28,7 @@ export function lcmArray(arr: number[]): number {
 }
 
 export function isPrime(n: number): boolean {
-    if (n < 2) return false;
+    if (!Number.isInteger(n) || n < 2) return false;
     for (let i = 2; i <= Math.sqrt(n); i++) {
         if (n % i === 0) return false;
     }

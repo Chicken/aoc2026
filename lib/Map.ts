@@ -2,6 +2,11 @@ import { Cell } from "./Cell.ts";
 import { CoordString, Point2D } from "./Point.ts";
 
 class EncodedMap<TKey, TVal, TRawKey extends string> extends Map<TRawKey, TVal> {
+    constructor(entries: Iterable<readonly [TKey, TVal]> = []) {
+        super();
+        for (const [key, value] of entries) this.set(key, value);
+    }
+
     encodeKey(key: TKey): TRawKey {
         return key as unknown as TRawKey;
     }
@@ -31,7 +36,7 @@ class EncodedMap<TKey, TVal, TRawKey extends string> extends Map<TRawKey, TVal> 
     }
 
     // @ts-expect-error - ts override is bad
-    override *[Symbol.iterator]() {
+    override *[Symbol.iterator](): Generator<[TKey, TVal]> {
         for (const [rawKey, val] of super[Symbol.iterator]()) {
             yield [this.decodeKey(rawKey), val];
         }
@@ -47,6 +52,10 @@ class EncodedMap<TKey, TVal, TRawKey extends string> extends Map<TRawKey, TVal> 
         return super.entries().map(([rawKey, val]) => [this.decodeKey(rawKey), val]);
     }
 
+    // @ts-expect-error - ts override is bad
+    override forEach(callback: (value: TVal, key: TKey, map: this) => void, thisArg?: unknown): void {
+        super.forEach((value, rawKey) => callback.call(thisArg, value, this.decodeKey(rawKey), this));
+    }
 }
 
 export class Point2DMap<TVal> extends EncodedMap<Point2D, TVal, CoordString> {
@@ -58,7 +67,6 @@ export class Point2DMap<TVal> extends EncodedMap<Point2D, TVal, CoordString> {
         return new Point2D(str);
     }
 }
-
 
 export class CellMap<TVal> extends EncodedMap<Cell, TVal, CoordString> {
     override encodeKey(cell: Cell): CoordString {

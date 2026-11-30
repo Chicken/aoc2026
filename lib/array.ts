@@ -11,15 +11,21 @@ export function product(arr: Iterable<number>) {
 }
 
 export function max(arr: Iterable<number>) {
-    return [...arr].reduce((acc, val) => Math.max(acc, val), -Infinity);
+    let result = -Infinity;
+    for (const val of arr) result = Math.max(result, val);
+    return result;
 }
 
 export function min(arr: Iterable<number>) {
-    return [...arr].reduce((acc, val) => Math.min(acc, val), Infinity);
+    let result = Infinity;
+    for (const val of arr) result = Math.min(result, val);
+    return result;
 }
 
-export function freq<TEl>(arr: TEl[]) {
-    return arr.reduce((acc, val) => acc.set(val, 1 + (acc.get(val) || 0)), new Map<TEl, number>());
+export function freq<TEl>(arr: Iterable<TEl>) {
+    const counts = new Map<TEl, number>();
+    for (const val of arr) counts.set(val, (counts.get(val) ?? 0) + 1);
+    return counts;
 }
 
 export function dedup<TEl>(arr: Iterable<TEl>) {
@@ -49,6 +55,7 @@ export function* windows<TEl>(arr: TEl[], length: number, step = 1) {
 }
 
 export function* permutations<TEl>(arr: TEl[], length: number): Generator<TEl[]> {
+    if (length === 0 || length > arr.length) return;
     if (length === 1) {
         yield* arr.map((el) => [el]);
         return;
@@ -62,6 +69,7 @@ export function* permutations<TEl>(arr: TEl[], length: number): Generator<TEl[]>
 }
 
 export function* combinations<TEl>(arr: TEl[], length: number): Generator<TEl[]> {
+    if (length === 0 || length > arr.length) return;
     if (length === 1) {
         yield* arr.map((el) => [el]);
         return;

@@ -6,10 +6,17 @@ export class Grid<TValue> {
 
     constructor(string: TValue extends string ? TValue : never);
     constructor(initialValues: TValue[][]);
+    constructor(height: number, width: number, initializer: (cell: Cell) => TValue);
     constructor(height: number, width: number, initialValue?: TValue);
-    constructor(arg1: TValue[][] | string | number, arg2?: number, arg3?: TValue) {
+    constructor(arg1: TValue[][] | string | number, arg2?: number, arg3?: TValue | ((cell: Cell) => TValue)) {
         if (typeof arg1 === "number") {
-            this.rows = new Array(arg1).fill(null).map(() => new Array(arg2!).fill(structuredClone(arg3)));
+            this.rows = new Array(arg1).fill(null).map((_, r) =>
+                new Array(arg2!).fill(null).map((_, c) =>
+                    typeof arg3 === "function"
+                        ? (arg3 as (cell: Cell) => TValue)(new Cell(r, c))
+                        : structuredClone(arg3 as TValue)
+                )
+            );
         } else if (typeof arg1 === "string") {
             this.rows = arg1.split("\n").map((l) => l.split("")) as TValue[][];
         } else {
@@ -28,7 +35,7 @@ export class Grid<TValue> {
     get(r: number, c: number): TValue | null;
     get(cell: CellEquivalent): TValue | null;
     get(arg1: number | CellEquivalent, arg2?: number): TValue | null {
-        if (typeof arg1 === "number") return this.rows[arg1][arg2!];
+        if (typeof arg1 === "number") return this.rows[arg1]?.[arg2!] ?? null;
         else {
             const cell = Cell.resolveEquivalent(arg1);
             return this.rows[cell.r]?.[cell.c] ?? null;
