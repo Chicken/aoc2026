@@ -1,0 +1,11 @@
+{
+    "deno.enable": true,
+    "editor.defaultFormatter": "denoland.vscode-deno",
+    "js/ts.format.enabled": false,
+    "editor.formatOnSave": true,
+    "editor.tabSize": 4,
+    "editor.useTabStops": false,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "files.eol": "\n"
+}

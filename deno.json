@@ -1,0 +1,11 @@
+{
+    "fmt": {
+        "lineWidth": 120,
+        "indentWidth": 4,
+        "useTabs": false,
+        "singleQuote": false
+    },
+    "imports": {
+        "@/": "./lib/"
+    }
+}
