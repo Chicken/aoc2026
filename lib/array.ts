@@ -48,8 +48,19 @@ export function sortDesc<TEl = number>(arr: TEl[], extract: (el: TEl) => number 
     return arr.sort((a, b) => extract(b) - extract(a));
 }
 
-export function* windows<TEl>(arr: TEl[], length: number, step = 1) {
+interface Slicable<T> {
+    slice: (start?: number, end?: number) => T;
+    length: number;
+}
+
+export function* windows<T>(arr: Slicable<T>, length: number, step = 1) {
     for (let i = 0; i < arr.length - length + 1; i += step) {
+        yield arr.slice(i, i + length);
+    }
+}
+
+export function* chunks<T>(arr: Slicable<T>, length: number) {
+    for (let i = 0; i < arr.length; i += length) {
         yield arr.slice(i, i + length);
     }
 }
