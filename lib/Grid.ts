@@ -201,4 +201,16 @@ export class Grid<TValue> {
         if (deg === 270) return this.rotateLeft90();
         return this.copy();
     }
+
+    *allOrientations() {
+        yield this;
+        yield this.rotate(90);
+        yield this.rotate(180);
+        yield this.rotate(270);
+
+        yield this.flipHorizontally();
+        yield this.flipHorizontally().rotate(90);
+        yield this.flipHorizontally().rotate(180);
+        yield this.flipHorizontally().rotate(270);
+    }
 }
