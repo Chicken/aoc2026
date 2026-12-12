@@ -53,15 +53,15 @@ export class Grid<TValue> {
     }
 
     getRow(r: number) {
-        return this.rows[r];
+        return this.rows.at(r);
     }
 
     getColumn(c: number) {
-        return this.rows.map((row) => row[c]);
+        return this.rows.map((row) => row.at(c));
     }
 
-    toString(transform: (v: TValue) => string = (v) => String(v)) {
-        return this.rows.map((row) => row.map(transform).join("")).join("\n");
+    toString(transform: (v: TValue, n: Cell) => string = (v) => String(v)) {
+        return this.rows.map((row, r) => row.map((v, c) => transform(v, new Cell(r, c))).join("")).join("\n");
     }
 
     indexOf(value: TValue) {
